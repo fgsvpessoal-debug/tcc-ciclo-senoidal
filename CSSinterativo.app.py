@@ -1,0 +1,199 @@
+import streamlit as st
+import numpy as np
+import plotly.graph_objects as go
+
+# 1. Configuração Inicial da Página
+st.set_page_config(page_title="Ciclo Senoidal Social", layout="wide")
+
+st.title("Dashboard Analítico: Ciclo Senoidal Social (CSS)")
+st.markdown("Ferramenta metodológica para análise empírica de regimes históricos e contemporâneos, mapeando a oscilação entre Utopia e Distopia.")
+
+# 2. Base de Dados Históricos
+# Ajustes realizados: Inclusão de datas, mudança do Brasil e cor amarela aplicada.
+paises = {
+    "Suíça (1848-)": {"icss": 87.5, "cor": "green", "x_pos": 0.8, "idh": 96, "liberdade": 96, "democracia": 91, "gini_inv": 67},
+    "Nova Zelândia (1907-)": {"icss": 87.5, "cor": "green", "x_pos": 1.2, "idh": 93, "liberdade": 99, "democracia": 92, "gini_inv": 66},
+    "Brasil": {"icss": 65.7, "cor": "#D4AC0D", "x_pos": 0.4, "idh": 76, "liberdade": 72, "democracia": 67, "gini_inv": 48}, # Amarelo escuro/Dourado para legibilidade
+    "Venezuela (1999-)": {"icss": 39.0, "cor": "red", "x_pos": 2.4, "idh": 69, "liberdade": 15, "democracia": 22, "gini_inv": 50},
+    "Coreia do Norte (1948-)": {"icss": 23.2, "cor": "black", "x_pos": 2.7, "idh": 40, "liberdade": 3, "democracia": 10, "gini_inv": 40},
+    "Alemanha Nazista (1933-45)": {"icss": 22.5, "cor": "black", "x_pos": 2.9, "idh": 45, "liberdade": 0, "democracia": 0, "gini_inv": 45},
+    "Itália Fascista (1922-43)": {"icss": 22.5, "cor": "black", "x_pos": 3.2, "idh": 40, "liberdade": 5, "democracia": 0, "gini_inv": 45}
+}
+
+# 3. Construção da Barra Lateral (Inputs Interativos)
+st.sidebar.header("Simule sua Sociedade")
+st.sidebar.markdown("Ajuste os parâmetros abaixo para calcular o ICSS e posicionar sua simulação no gráfico.")
+
+# Controles Deslizantes baseados nos autores
+idh = st.sidebar.slider("IDH (Sen) - Ajustado", 0.0, 100.0, 76.0, 0.1)
+liberdade = st.sidebar.slider("Liberdade Civil (Orwell)", 0.0, 100.0, 72.0, 1.0)
+democracia = st.sidebar.slider("Democracia (Acton) - Ajustada", 0.0, 100.0, 67.0, 0.1)
+gini = st.sidebar.slider("Índice de Gini (Desigualdade bruta)", 0.0, 100.0, 52.0, 0.1)
+
+# Lógica Matemática do CSS
+gini_invertido = 100 - gini
+icss_simulado = (idh + liberdade + democracia + gini_invertido) / 4
+
+st.sidebar.markdown("---")
+st.sidebar.subheader(f"🏆 Seu ICSS Final: {icss_simulado:.1f}")
+
+# Feedback dinâmico
+if icss_simulado >= 80:
+    st.sidebar.success("Fase Utópica: Desenvolvimento como Liberdade consolidado.")
+elif icss_simulado >= 50:
+    st.sidebar.warning("Fase de Transição: Tensão institucional e risco de corrupção.")
+else:
+    st.sidebar.error("Fase Distópica: Concentração de poder e alienação.")
+
+# 4. Construção do Gráfico Matemático com Plotly
+x_onda = np.linspace(0, 4 * np.pi, 2000)
+y_onda = 50 * np.sin(x_onda - np.pi/2) + 50
+
+fig = go.Figure()
+
+# Plotando a linha da onda
+fig.add_trace(go.Scatter(
+    x=x_onda, y=y_onda, 
+    mode='lines', 
+    line=dict(color='royalblue', width=3),
+    hoverinfo='skip'
+))
+
+# Função para categorizar dinamicamente pelo código de cor
+def obter_categoria(cor):
+    if cor == "green": return "Eutopia"
+    elif cor == "#D4AC0D": return "Transição Eutópica"
+    elif cor == "red": return "Transição Distópica"
+    else: return "Distopia"
+
+# Plotando os regimes históricos na curva
+for nome, dados in paises.items():
+    icss = dados["icss"]
+    x_candidatos = x_onda[np.isclose(y_onda, icss, atol=0.5)]
+    
+    if len(x_candidatos) > 0:
+        x_ponto = x_candidatos[np.argmin(np.abs(x_candidatos - (dados["x_pos"] * np.pi)))]
+        categoria_texto = obter_categoria(dados["cor"])
+        
+        # Formatando a caixinha interativa (Hover) com textos bem escuros (#111111)
+        hover_texto = (
+            f"<span style='color:#111111;'>"
+            f"<b style='font-size:16px;'>{nome}</b><br><br>"
+            f"IDH Estimado (Sen): <b>{dados['idh']}</b><br>"
+            f"Liberdade (Orwell): <b>{dados['liberdade']}</b><br>"
+            f"Democracia (Acton): <b>{dados['democracia']}</b><br>"
+            f"Gini Invertido (Marx): <b>{dados['gini_inv']}</b><br><br>"
+            f"</span>"
+            f"<span style='color:{dados['cor']}; font-size:15px;'>"
+            f"<b>ICSS Final: {icss}</b><br>"
+            f"<b>{categoria_texto.upper()}</b></span>"
+        )
+        
+        fig.add_trace(go.Scatter(
+            x=[x_ponto], y=[icss],
+            mode='markers+text',
+            marker=dict(color=dados["cor"], size=16, line=dict(color='white', width=1)),
+            text=[nome.split(" (")[0]], # Exibe no gráfico apenas o nome principal para não poluir visualmente
+            textposition="top center",
+            textfont=dict(color=dados["cor"], size=13, family="Arial Black"),
+            hovertemplate=hover_texto + "<extra></extra>",
+            hoverlabel=dict(
+                bgcolor="white", 
+                bordercolor=dados["cor"], # Contorno da caixa interativa com a cor do país
+                font=dict(color="black")  # Força fonte preta por padrão
+            )
+        ))
+
+# Plotando a Simulação Interativa do Usuário
+x_sim_cand = x_onda[np.isclose(y_onda, icss_simulado, atol=0.5)]
+if len(x_sim_cand) > 0:
+    x_sim = x_sim_cand[0] 
+    
+    # Define categoria da simulação baseada na pontuação
+    if icss_simulado >= 80: cat_sim = "Eutopia"
+    elif icss_simulado >= 50: cat_sim = "Transição Eutópica"
+    elif icss_simulado >= 30: cat_sim = "Transição Distópica"
+    else: cat_sim = "Distopia"
+    
+    hover_simulacao = (
+        f"<span style='color:#111111;'>"
+        f"<b style='font-size:16px;'>Sua Simulação</b><br><br>"
+        f"IDH Estimado (Sen): <b>{idh}</b><br>"
+        f"Liberdade (Orwell): <b>{liberdade}</b><br>"
+        f"Democracia (Acton): <b>{democracia}</b><br>"
+        f"Gini Invertido (Marx): <b>{gini_invertido:.1f}</b><br><br>"
+        f"</span>"
+        f"<span style='color:purple; font-size:15px;'>"
+        f"<b>ICSS Final: {icss_simulado:.1f}</b><br>"
+        f"<b>{cat_sim.upper()}</b></span>"
+    )
+
+    fig.add_trace(go.Scatter(
+        x=[x_sim], y=[icss_simulado],
+        mode='markers+text',
+        marker=dict(color='purple', size=24, symbol='star', line=dict(color='black', width=1)),
+        text=["Sua Simulação"],
+        textposition="bottom center",
+        textfont=dict(color='purple', size=14, family="Arial Black"),
+        hovertemplate=hover_simulacao + "<extra></extra>",
+        hoverlabel=dict(
+            bgcolor="white", 
+            bordercolor="purple", 
+            font=dict(color="black")
+        )
+    ))
+
+# Formatação visual do Layout do Gráfico
+fig.update_layout(
+    title=dict(text="Evolução Histórica das Estruturas de Poder", font=dict(size=20)),
+    xaxis_title="Tempo Histórico (Ascensão e Declínio)",
+    yaxis_title="Qualidade Social e Moral (0 a 100)",
+    yaxis=dict(range=[-10, 110]),
+    xaxis=dict(showticklabels=False), # Oculta os números do eixo X
+    plot_bgcolor="white",
+    showlegend=False, # Oculta a legenda flutuante padrão
+    margin=dict(l=20, r=20, t=50, b=20)
+)
+
+# Adicionando Linhas de Eixo (Utopia e Distopia)
+fig.add_hline(y=100, line_dash="dash", line_color="green", opacity=0.4, annotation_text="Eixo Utópico (More)")
+fig.add_hline(y=0, line_dash="dash", line_color="red", opacity=0.4, annotation_text="Eixo Distópico (Hayek/Marx)")
+
+# Grades de fundo
+fig.update_xaxes(showgrid=True, gridwidth=1, gridcolor='lightgray', griddash='dot')
+fig.update_yaxes(showgrid=True, gridwidth=1, gridcolor='lightgray', griddash='dot')
+
+# --- 5. Criação das Colunas (Gráfico e Legenda Lateral) ---
+col_grafico, col_legenda = st.columns([4, 1])
+
+# Renderiza o gráfico na coluna principal
+with col_grafico:
+    st.plotly_chart(fig, use_container_width=True)
+
+# Renderiza a legenda customizada na coluna lateral menor
+with col_legenda:
+    st.markdown("<div style='margin-top: 60px;'></div>", unsafe_allow_html=True) # Espaçamento para alinhar
+    st.markdown("### Cores e Fases")
+    st.markdown("""
+    <div style='font-size: 15px; line-height: 1.8;'>
+        <span style='color:green; font-size: 20px;'>●</span> <b>Verde</b><br><i>(Eutopia)</i><br><br>
+        <span style='color:#D4AC0D; font-size: 20px;'>●</span> <b>Amarelo</b><br><i>(Transição Eutópica)</i><br><br>
+        <span style='color:red; font-size: 20px;'>●</span> <b>Vermelho</b><br><i>(Transição Distópica)</i><br><br>
+        <span style='color:black; font-size: 20px;'>●</span> <b>Preto</b><br><i>(Distopia)</i>
+    </div>
+    """, unsafe_allow_html=True)
+
+# 6. Legenda de Dados Fixa (Abaixo do Gráfico)
+st.markdown("---")
+st.markdown("### Legenda Metodológica dos Regimes")
+st.markdown("""
+| Regime / País | IDH Estimado (Sen) | Liberdade (Orwell) | Democracia (Acton) | Gini Invertido (Marx) | **ICSS Final** |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Suíça (1848-)** | 96 | 96 | 91 | 67 | **87.5** |
+| **Nova Zelândia (1907-)** | 93 | 99 | 92 | 66 | **87.5** |
+| **Brasil** | 76 | 72 | 67 | 48 | **65.7** |
+| **Venezuela (1999-)** | 69 | 15 | 22 | 50 | **39.0** |
+| **Coreia do Norte (1948-)** | 40 | 3 | 10 | 40 | **23.2** |
+| **Alemanha Nazista (1933-45)** | 45 | 0 | 0 | 45 | **22.5** |
+| **Itália Fascista (1922-43)** | 40 | 5 | 0 | 45 | **22.5** |
+""")
