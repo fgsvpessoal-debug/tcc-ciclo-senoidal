@@ -24,8 +24,12 @@ paises = {
 }
 
 for nome, dados in paises.items():
-    gini_bruto = 100 - dados["gini_bruto"]
-    dados["icss"] = calcular_icss(dados["idh"], dados["liberdade"], dados["democracia"], gini_bruto)
+    dados["icss"] = calcular_icss(
+        dados["idh"],
+        dados["liberdade"],
+        dados["democracia"],
+        dados["gini_bruto"]
+    )
 
 # 3. Barra Lateral (Inputs Interativos)
 st.sidebar.header("Simule sua Sociedade")
@@ -36,7 +40,6 @@ liberdade = st.sidebar.slider("Liberdade Civil (Orwell)", 0.0, 100.0, 72.0, 1.0)
 democracia = st.sidebar.slider("Democracia (Acton) - Ajustada", 0.0, 100.0, 71.0, 0.1)
 gini = st.sidebar.slider("Índice de Gini (Desigualdade bruta)", 0.0, 100.0, 52.0, 0.1)
 
-gini_brutoertido = 100 - gini
 icss_simulado = calcular_icss(idh, liberdade, democracia, gini)
 
 st.sidebar.markdown("---")
@@ -130,7 +133,7 @@ for nome, dados in paises.items():
             f"IDH Estimado (Sen): <b>{dados['idh']}</b><br>"
             f"Liberdade (Orwell): <b>{dados['liberdade']}</b><br>"
             f"Democracia (Acton): <b>{dados['democracia']}</b><br>"
-            f"Gini Invertido (Marx): <b>{dados['gini_bruto']}</b><br><br>"
+            f"Gini Bruto (Marx): <b>{dados['gini_bruto']}</b><br><br>"
             f"</span>"
             f"<span style='color:{dados['cor']}; font-size:15px;'>"
             f"<b>ICSS Final: {icss:.2f}</b><br>"
@@ -163,7 +166,7 @@ if len(x_sim_cand) > 0:
         f"IDH Estimado (Sen): <b>{idh}</b><br>"
         f"Liberdade (Orwell): <b>{liberdade}</b><br>"
         f"Democracia (Acton): <b>{democracia}</b><br>"
-        f"Gini Invertido (Marx): <b>{gini_brutoertido:.1f}</b><br><br>"
+        f"Gini Bruto (Marx): <b>{gini:.1f}</b><br><br>"
         f"</span>"
         f"<span style='color:purple; font-size:15px;'>"
         f"<b>ICSS Final: {icss_simulado:.2f}</b><br>"
@@ -273,11 +276,11 @@ st.markdown("### Legenda Metodológica dos Países/Regimes (dados referente a 20
 st.markdown("""
 | Regime / País | IDH Estimado (Sen) | Liberdade (Orwell) | Democracia (Acton) | Gini (Marx) | **ICSS Final** |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Suíça** (2020-2024)| 96 | 91 | 85 | 66 | **90.5** |
-| **Nova Zelândia (2020-2024)** | 94 | 91 | 80 | 67 | **88.1** |
-| **Brasil (2020-2024)** | 76 | 72 | 71 | 48 | **72.7** |
-| **Venezuela (2020-2024)** | 76 | 41 | 5 | 49 | **40.4** |
-| **Coreia do Norte (2020-2024 Estimativa)** | 62 | 3 | 10 | 50 | **24.7** |
-| **Alemanha Nazista (1933-45)** | 45 | 0 | 0 | 45 | **14.7** |
-| **Itália Fascista (1922-43)** | 50 | 5 | 0 | 45 | **14.7** |
+| **Suíça** (2020-2024)| 96/100 | 91/100 | 85/100 | 66/100 | **90.5** |
+| **Nova Zelândia (2020-2024)** | 94/100 | 91/100 | 80/100 | 67/100 | **88.1** |
+| **Brasil (2020-2024)** | 76/100 | 72/100 | 71/100 | 48/100 | **72.7** |
+| **Venezuela (2020-2024)** | 76/100 | 41/100 | 5/100 | 49/100 | **40.4** |
+| **Coreia do Norte (2020-2024 Estimativa)** | 62/100 | 3/100 | 10/100 | 50/100 | **24.7** |
+| **Alemanha Nazista (1933-45 Estimativa)** | 45/100 | 0/100 | 0/100 | 45/100 | **14.7** |
+| **Itália Fascista (1922-43 Estimativa)** | 50/100 | 5/100 | 0/100 | 45/100 | **14.7** |
 """)
