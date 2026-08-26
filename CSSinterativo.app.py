@@ -198,13 +198,13 @@ with col_legenda:
 st.markdown("---")
 st.markdown("### Legenda Metodológica dos Países/Regimes (dados referente a 2020-2024)")
 st.markdown("""
-| Regime / País | IDH Estimado (Sen) | Liberdade (Orwell) | Democracia (Acton) | Gini Invertido (Marx) | **ICSS Final** |
+| Regime / País | IDH Estimado (Sen) | Liberdade (Orwell) | Democracia (Acton) | Gini (Marx) | **ICSS Final** |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Suíça** (2020-2024)| 96 | 91 | 85 | 66 | **90.5** |
 | **Nova Zelândia (2020-2024)** | 94 | 91 | 80 | 67 | **88.1** |
 | **Brasil (2020-2024)** | 76 | 72 | 71 | 48 | **72.7** |
 | **Venezuela (2020-2024)** | 76 | 41 | 5 | 49 | **40.4** |
 | **Coreia do Norte (2020-2024 Estimativa)** | 62 | 3 | 10 | 50 | **24.7** |
-| **Alemanha Nazista (1933-45)** | 45 | 0 | 0 | 45 | **14.7** |
-| **Itália Fascista (1922-43)** | 50 | 5 | 0 | 45 | **14.7** |
+| **Alemanha Nazista (1933-45 Estimativa)** | 45 | 0 | 0 | 45 | **14.7** |
+| **Itália Fascista (1922-43 Estimativa)** | 50 | 5 | 5 | 45 | **14.7** |
 """)
