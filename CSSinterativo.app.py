@@ -21,7 +21,7 @@ paises = {
     "Venezuela (2020-2024)": {"cor": "red", "x_pos": 2.4, "idh": 76, "liberdade": 41, "democracia": 5, "gini_bruto": 49},
     "Coreia do Norte (2020-2024 Estimativa)": {"cor": "black", "x_pos": 2.7, "idh": 62, "liberdade": 3, "democracia": 10, "gini_bruto": 50},
     "Alemanha Nazista (1933-45)": {"cor": "black", "x_pos": 2.9, "idh": 45, "liberdade": 0, "democracia": 0, "gini_bruto": 45},
-    "Itália Fascista (1922-43)": {"cor": "black", "x_pos": 3.2, "idh": 40, "liberdade": 5, "democracia": 0, "gini_bruto": 45}
+    "Itália Fascista (1922-43)": {"cor": "black", "x_pos": 3.2, "idh": 50, "liberdade": 5, "democracia": 5, "gini_bruto": 45}
 }
 
 # Calculando o ICSS para cada país de forma dinâmica baseado na fórmula
