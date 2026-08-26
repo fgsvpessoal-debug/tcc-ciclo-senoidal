@@ -21,7 +21,7 @@ paises = {
     "Venezuela (2020-2024)": {"cor": "red", "x_pos": 2.4, "idh": 76, "liberdade": 41, "democracia": 5, "gini_bruto": 49},
     "Coreia do Norte (2020-2024 Estimativa)": {"cor": "black", "x_pos": 2.7, "idh": 62, "liberdade": 3, "democracia": 10, "gini_bruto": 50},
     "Alemanha Nazista (1933-45)": {"cor": "black", "x_pos": 2.9, "idh": 45, "liberdade": 0, "democracia": 0, "gini_bruto": 45},
-    "Itália Fascista (1922-43)": {"cor": "black", "x_pos": 3.2, "idh": 50, "liberdade": 5, "democracia": 5, "gini_bruto": 45}
+    "Itália Fascista (1922-43)": {"cor": "black", "x_pos": 3.2, "idh": 40, "liberdade": 5, "democracia": 0, "gini_bruto": 45}
 }
 
 # Calculando o ICSS para cada país de forma dinâmica baseado na fórmula
@@ -163,7 +163,25 @@ fig.update_layout(
     xaxis=dict(showticklabels=False), # Oculta os números do eixo X
     plot_bgcolor="white",
     showlegend=False, # Oculta a legenda flutuante padrão
-    margin=dict(l=20, r=20, t=50, b=20)
+    margin=dict(l=20, r=20, t=50, b=20),
+    # --- AJUSTE SOLICITADO ---
+    # 'x' faz o Plotly comparar todos os pontos próximos da posição X do cursor
+    # e exibir a caixinha de hover de CADA UM simultaneamente (em vez de só o mais próximo).
+    hovermode='x',
+    # Aumenta a "área de captura" do hover (em pixels) para pegar pontos que estão
+    # visualmente próximos mas não exatamente na mesma coordenada X.
+    hoverdistance=60,
+)
+
+# Linha vertical de referência que acompanha o cursor, reforçando visualmente
+# quais pontos estão sendo comparados no momento (efeito parecido com o da imagem de referência)
+fig.update_xaxes(
+    showspikes=True,
+    spikemode='across',
+    spikesnap='cursor',
+    spikecolor='rgba(100,100,100,0.4)',
+    spikethickness=1,
+    spikedash='dot',
 )
 
 # Adicionando Linhas de Eixo (Utopia e Distopia)
@@ -205,6 +223,6 @@ st.markdown("""
 | **Brasil (2020-2024)** | 76 | 72 | 71 | 48 | **72.7** |
 | **Venezuela (2020-2024)** | 76 | 41 | 5 | 49 | **40.4** |
 | **Coreia do Norte (2020-2024 Estimativa)** | 62 | 3 | 10 | 50 | **24.7** |
-| **Alemanha Nazista (1933-45 Estimativa)** | 45 | 0 | 0 | 45 | **14.7** |
-| **Itália Fascista (1922-43 Estimativa)** | 50 | 5 | 5 | 45 | **14.** |
+| **Alemanha Nazista (1933-45)** | 45 | 0 | 0 | 45 | **14.7** |
+| **Itália Fascista (1922-43)** | 50 | 5 | 0 | 45 | **14.7** |
 """)
