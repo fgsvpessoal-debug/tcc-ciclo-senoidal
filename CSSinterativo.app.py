@@ -206,5 +206,5 @@ st.markdown("""
 | **Venezuela (2020-2024)** | 76 | 41 | 5 | 49 | **40.4** |
 | **Coreia do Norte (2020-2024 Estimativa)** | 62 | 3 | 10 | 50 | **24.7** |
 | **Alemanha Nazista (1933-45 Estimativa)** | 45 | 0 | 0 | 45 | **14.7** |
-| **Itália Fascista (1922-43 Estimativa)** | 50 | 5 | 5 | 45 | **14.7** |
+| **Itália Fascista (1922-43 Estimativa)** | 50 | 5 | 5 | 45 | **14.** |
 """)
