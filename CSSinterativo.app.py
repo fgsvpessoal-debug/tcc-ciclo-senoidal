@@ -8,17 +8,27 @@ st.set_page_config(page_title="Ciclo Senoidal Social", layout="wide")
 st.title("Dashboard Analítico: Ciclo Senoidal Social (CSS)")
 st.markdown("Ferramenta metodológica para análise empírica de regimes históricos e contemporâneos, mapeando a oscilação entre Utopia e Distopia.")
 
-# 2. Base de Dados Históricos
-# Ajustes realizados: Inclusão de datas, mudança do Brasil e cor amarela aplicada.
+# Função da nova fórmula do ICSS
+def calcular_icss(idh, liberdade, democracia, gini_bruto):
+    return ((idh + liberdade + democracia) / 3) - (gini_bruto / 200)
+
+# 2. Base de Dados Históricos (Atualizada conforme a planilha)
+# O ICSS será calculado automaticamente logo abaixo para evitar erros matemáticos
 paises = {
-    "Suíça (1848-)": {"icss": 87.5, "cor": "green", "x_pos": 0.8, "idh": 96, "liberdade": 96, "democracia": 91, "gini_inv": 67},
-    "Nova Zelândia (1907-)": {"icss": 87.5, "cor": "green", "x_pos": 1.2, "idh": 93, "liberdade": 99, "democracia": 92, "gini_inv": 66},
-    "Brasil": {"icss": 65.7, "cor": "#D4AC0D", "x_pos": 0.4, "idh": 76, "liberdade": 72, "democracia": 67, "gini_inv": 48}, # Amarelo escuro/Dourado para legibilidade
-    "Venezuela (1999-)": {"icss": 39.0, "cor": "red", "x_pos": 2.4, "idh": 69, "liberdade": 15, "democracia": 22, "gini_inv": 50},
-    "Coreia do Norte (1948-)": {"icss": 23.2, "cor": "black", "x_pos": 2.7, "idh": 40, "liberdade": 3, "democracia": 10, "gini_inv": 40},
-    "Alemanha Nazista (1933-45)": {"icss": 22.5, "cor": "black", "x_pos": 2.9, "idh": 45, "liberdade": 0, "democracia": 0, "gini_inv": 45},
-    "Itália Fascista (1922-43)": {"icss": 22.5, "cor": "black", "x_pos": 3.2, "idh": 40, "liberdade": 5, "democracia": 0, "gini_inv": 45}
+    "Suíça (2020-2024)": {"cor": "green", "x_pos": 0.8, "idh": 96, "liberdade": 91, "democracia": 85, "gini_inv": 66},
+    "Nova Zelândia (2020-2024)": {"cor": "green", "x_pos": 1.2, "idh": 94, "liberdade": 91, "democracia": 80, "gini_inv": 67},
+    "Brasil (2020-2024)": {"cor": "#D4AC0D", "x_pos": 0.4, "idh": 76, "liberdade": 72, "democracia": 71, "gini_inv": 48},
+    "Venezuela (2020-2024)": {"cor": "red", "x_pos": 2.4, "idh": 76, "liberdade": 41, "democracia": 5, "gini_inv": 49},
+    "Coreia do Norte (2020-2024 Estimativa)": {"cor": "black", "x_pos": 2.7, "idh": 30, "liberdade": 3, "democracia": 10, "gini_inv": 30},
+    "Alemanha Nazista (1933-45)": {"cor": "black", "x_pos": 2.9, "idh": 45, "liberdade": 0, "democracia": 0, "gini_inv": 45},
+    "Itália Fascista (1922-43)": {"cor": "black", "x_pos": 3.2, "idh": 40, "liberdade": 5, "democracia": 0, "gini_inv": 45}
 }
+
+# Calculando o ICSS para cada país de forma dinâmica baseado na fórmula
+for nome, dados in paises.items():
+    gini_bruto = 100 - dados["gini_inv"]
+    dados["icss"] = calcular_icss(dados["idh"], dados["liberdade"], dados["democracia"], gini_bruto)
+
 
 # 3. Construção da Barra Lateral (Inputs Interativos)
 st.sidebar.header("Simule sua Sociedade")
@@ -27,17 +37,17 @@ st.sidebar.markdown("Ajuste os parâmetros abaixo para calcular o ICSS e posicio
 # Controles Deslizantes baseados nos autores
 idh = st.sidebar.slider("IDH (Sen) - Ajustado", 0.0, 100.0, 76.0, 0.1)
 liberdade = st.sidebar.slider("Liberdade Civil (Orwell)", 0.0, 100.0, 72.0, 1.0)
-democracia = st.sidebar.slider("Democracia (Acton) - Ajustada", 0.0, 100.0, 67.0, 0.1)
+democracia = st.sidebar.slider("Democracia (Acton) - Ajustada", 0.0, 100.0, 71.0, 0.1)
 gini = st.sidebar.slider("Índice de Gini (Desigualdade bruta)", 0.0, 100.0, 52.0, 0.1)
 
-# Lógica Matemática do CSS
+# Lógica Matemática do CSS aplicada à simulação
 gini_invertido = 100 - gini
-icss_simulado = (idh + liberdade + democracia + gini_invertido) / 4
+icss_simulado = calcular_icss(idh, liberdade, democracia, gini)
 
 st.sidebar.markdown("---")
-st.sidebar.subheader(f"🏆 Seu ICSS Final: {icss_simulado:.1f}")
+st.sidebar.subheader(f"🏆 Seu ICSS Final: {icss_simulado:.2f}")
 
-# Feedback dinâmico
+# Feedback dinâmico da Simulação
 if icss_simulado >= 80:
     st.sidebar.success("Fase Utópica: Desenvolvimento como Liberdade consolidado.")
 elif icss_simulado >= 50:
@@ -69,13 +79,14 @@ def obter_categoria(cor):
 # Plotando os regimes históricos na curva
 for nome, dados in paises.items():
     icss = dados["icss"]
+    # Busca a posição X na curva onde o Y é mais próximo do ICSS calculado
     x_candidatos = x_onda[np.isclose(y_onda, icss, atol=0.5)]
     
     if len(x_candidatos) > 0:
         x_ponto = x_candidatos[np.argmin(np.abs(x_candidatos - (dados["x_pos"] * np.pi)))]
         categoria_texto = obter_categoria(dados["cor"])
         
-        # Formatando a caixinha interativa (Hover) com textos bem escuros (#111111)
+        # Formatando a caixinha interativa (Hover)
         hover_texto = (
             f"<span style='color:#111111;'>"
             f"<b style='font-size:16px;'>{nome}</b><br><br>"
@@ -85,7 +96,7 @@ for nome, dados in paises.items():
             f"Gini Invertido (Marx): <b>{dados['gini_inv']}</b><br><br>"
             f"</span>"
             f"<span style='color:{dados['cor']}; font-size:15px;'>"
-            f"<b>ICSS Final: {icss}</b><br>"
+            f"<b>ICSS Final: {icss:.2f}</b><br>"
             f"<b>{categoria_texto.upper()}</b></span>"
         )
         
@@ -93,14 +104,14 @@ for nome, dados in paises.items():
             x=[x_ponto], y=[icss],
             mode='markers+text',
             marker=dict(color=dados["cor"], size=16, line=dict(color='white', width=1)),
-            text=[nome.split(" (")[0]], # Exibe no gráfico apenas o nome principal para não poluir visualmente
+            text=[nome.split(" (")[0]], # Exibe no gráfico apenas o nome principal sem a data
             textposition="top center",
             textfont=dict(color=dados["cor"], size=13, family="Arial Black"),
             hovertemplate=hover_texto + "<extra></extra>",
             hoverlabel=dict(
                 bgcolor="white", 
-                bordercolor=dados["cor"], # Contorno da caixa interativa com a cor do país
-                font=dict(color="black")  # Força fonte preta por padrão
+                bordercolor=dados["cor"], 
+                font=dict(color="black")  
             )
         ))
 
@@ -124,7 +135,7 @@ if len(x_sim_cand) > 0:
         f"Gini Invertido (Marx): <b>{gini_invertido:.1f}</b><br><br>"
         f"</span>"
         f"<span style='color:purple; font-size:15px;'>"
-        f"<b>ICSS Final: {icss_simulado:.1f}</b><br>"
+        f"<b>ICSS Final: {icss_simulado:.2f}</b><br>"
         f"<b>{cat_sim.upper()}</b></span>"
     )
 
@@ -189,11 +200,11 @@ st.markdown("### Legenda Metodológica dos Regimes")
 st.markdown("""
 | Regime / País | IDH Estimado (Sen) | Liberdade (Orwell) | Democracia (Acton) | Gini Invertido (Marx) | **ICSS Final** |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Suíça (1848-)** | 96 | 96 | 91 | 67 | **87.5** |
-| **Nova Zelândia (1907-)** | 93 | 99 | 92 | 66 | **87.5** |
-| **Brasil** | 76 | 72 | 67 | 48 | **65.7** |
-| **Venezuela (1999-)** | 69 | 15 | 22 | 50 | **39.0** |
-| **Coreia do Norte (1948-)** | 40 | 3 | 10 | 40 | **23.2** |
+| **Suíça** (2020-2024)| 96 | 91 | 85 | 66 | **87.5** |
+| **Nova Zelândia (2020-2024)** | 94 | 91 | 80 | 67 | **87.5** |
+| **Brasil (2020-2024)** | 76 | 72 | 71 | 48 | **65.7** |
+| **Venezuela (2020-2024)** | 76 | 41 | 5 | 49 | **39.0** |
+| **Coreia do Norte (2020-2024 Estimativa)** | 30 | 3 | 10 | 30 | **23.2** |
 | **Alemanha Nazista (1933-45)** | 45 | 0 | 0 | 45 | **22.5** |
 | **Itália Fascista (1922-43)** | 40 | 5 | 0 | 45 | **22.5** |
 """)
