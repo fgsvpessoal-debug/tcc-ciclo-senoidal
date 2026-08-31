@@ -6,24 +6,73 @@ import plotly.graph_objects as go
 st.set_page_config(page_title="Ciclo Senoidal Social", layout="wide")
 
 st.title("Dashboard Analítico: Ciclo Senoidal Social (CSS)")
-st.markdown("Ferramenta metodológica para análise empírica de regimes históricos e contemporâneos, mapeando a oscilação entre Utopia e Distopia. (dados referente a 2020-2024)")
+st.markdown("Ferramenta metodológica para análise empírica de regimes históricos e contemporâneos, mapeando a oscilação entre Utopia e Distopia. (dados referentes a 2020-2024)")
 
-# Função da NOVA fórmula do ICSS (Corrigida conforme o texto)
+# Função da fórmula do ICSS
 def calcular_icss(idh, liberdade, democracia, gini_bruto):
     # O Gini é invertido para representar o "termo de igualdade distributiva"
     termo_igualdade = 100 - gini_bruto
     # Média aritmética dos 4 componentes
     return (idh + liberdade + democracia + termo_igualdade) / 4
 
-# 2. Base de Dados Históricos (Atualizada conforme a planilha)
+# 2. Base de Dados Históricos (Atualizada estritamente conforme a Tabela 1)
 paises = {
-    "Suíça (2020-2024)": {"cor": "green", "x_pos": 0.8, "idh": 96, "liberdade": 91, "democracia": 85, "gini_bruto": 33}, # Ajustado Gini para o real (~33)
-    "Nova Zelândia (2020-2024)": {"cor": "green", "x_pos": 1.2, "idh": 94, "liberdade": 91, "democracia": 80, "gini_bruto": 34}, # Ajustado Gini para o real (~34)
-    "Brasil (2020-2024)": {"cor": "#D4AC0D", "x_pos": 0.4, "idh": 76, "liberdade": 72, "democracia": 71, "gini_bruto": 48},
-    "Venezuela (2020-2024)": {"cor": "red", "x_pos": 2.4, "idh": 76, "liberdade": 41, "democracia": 5, "gini_bruto": 49},
-    "Coreia do Norte (2020-2024 Estimativa)": {"cor": "black", "x_pos": 2.7, "idh": 62, "liberdade": 3, "democracia": 10, "gini_bruto": 50},
-    "Alemanha Nazista (1933-45 Estimativa)": {"cor": "black", "x_pos": 2.9, "idh": 45, "liberdade": 0, "democracia": 0, "gini_bruto": 45},
-    "Itália Fascista (1922-43 Estimativa)": {"cor": "black", "x_pos": 3.2, "idh": 40, "liberdade": 5, "democracia": 0, "gini_bruto": 45}
+    "Suíça (2020-2024)": {
+        "cor": "green", 
+        "x_pos": 0.8, 
+        "idh": 96.7, 
+        "liberdade": 96.0, 
+        "democracia": 84.7, 
+        "gini_bruto": 33.8
+    },
+    "Nova Zelândia (2020-2024)": {
+        "cor": "green", 
+        "x_pos": 1.2, 
+        "idh": 93.9, 
+        "liberdade": 99.0, 
+        "democracia": 80.9, 
+        "gini_bruto": 33.0
+    },
+    "Brasil (2020-2024)": {
+        "cor": "#D4AC0D", 
+        "x_pos": 0.4, 
+        "idh": 76.0, 
+        "liberdade": 73.0, 
+        "democracia": 71.2, 
+        "gini_bruto": 52.0
+    },
+    "Venezuela (2020-2024)": {
+        "cor": "red", 
+        "x_pos": 2.4, 
+        "idh": 69.9, 
+        "liberdade": 13.0, 
+        "democracia": 4.9, 
+        "gini_bruto": 51.0
+    },
+    "Coreia do Norte (2020-2024)": {
+        "cor": "black", 
+        "x_pos": 2.7, 
+        "idh": 62.0, 
+        "liberdade": 3.0, 
+        "democracia": 10.8, 
+        "gini_bruto": 50.0
+    },
+    "Alemanha Nazista (1933-1945)": {
+        "cor": "black", 
+        "x_pos": 2.9, 
+        "idh": 45.0, 
+        "liberdade": 0.0, 
+        "democracia": 0.0, 
+        "gini_bruto": 55.0
+    },
+    "Itália Fascista (1922-1943)": {
+        "cor": "black", 
+        "x_pos": 3.2, 
+        "idh": 50.0, 
+        "liberdade": 5.0, 
+        "democracia": 0.0, 
+        "gini_bruto": 55.0
+    }
 }
 
 for nome, dados in paises.items():
@@ -39,8 +88,8 @@ st.sidebar.header("Simule sua Sociedade")
 st.sidebar.markdown("Ajuste os parâmetros abaixo para calcular o ICSS e posicionar sua simulação no gráfico.")
 
 idh = st.sidebar.slider("IDH (Sen) - Ajustado", 0.0, 100.0, 76.0, 0.1)
-liberdade = st.sidebar.slider("Liberdade Civil (Orwell)", 0.0, 100.0, 72.0, 1.0)
-democracia = st.sidebar.slider("Democracia (Acton) - Ajustada", 0.0, 100.0, 71.0, 0.1)
+liberdade = st.sidebar.slider("Liberdade Civil (Orwell)", 0.0, 100.0, 73.0, 0.1)
+democracia = st.sidebar.slider("Democracia (Acton) - Ajustada", 0.0, 100.0, 71.2, 0.1)
 gini = st.sidebar.slider("Índice de Gini (Desigualdade bruta)", 0.0, 100.0, 52.0, 0.1)
 
 icss_simulado = calcular_icss(idh, liberdade, democracia, gini)
@@ -131,7 +180,7 @@ for nome, dados in paises.items():
             f"Liberdade (Orwell): <b>{dados['liberdade']}</b><br>"
             f"Democracia (Acton): <b>{dados['democracia']}</b><br>"
             f"Gini Bruto (Marx): <b>{dados['gini_bruto']}</b><br>"
-            f"Igualdade Distributiva: <b>{(100 - dados['gini_bruto'])}</b><br><br>"
+            f"Igualdade Distributiva: <b>{(100 - dados['gini_bruto']):.1f}</b><br><br>"
             f"</span>"
             f"<span style='color:{dados['cor']}; font-size:15px;'>"
             f"<b>ICSS Final: {icss:.2f}</b><br>"
@@ -261,13 +310,13 @@ with col_legenda:
 
 # 6. Legenda de Dados Fixa (Gerada Dinamicamente)
 st.markdown("---")
-st.markdown("### Legenda Metodológica dos Países/Regimes (dados referente a 2020-2024)")
+st.markdown("### Legenda Metodológica dos Países/Regimes (dados referentes a 2020-2024)")
 
 # Gerando a tabela em markdown de forma automatizada para que o ICSS esteja sempre exato
 tabela_md = "| Regime / País | IDH Estimado (Sen) | Liberdade (Orwell) | Democracia (Acton) | Gini (Marx) | **ICSS Final** |\n"
 tabela_md += "| :--- | :---: | :---: | :---: | :---: | :---: |\n"
 
 for nome, dados in paises.items():
-    tabela_md += f"| **{nome}** | {dados['idh']}/100 | {dados['liberdade']}/100 | {dados['democracia']}/100 | {dados['gini_bruto']}/100 | **{dados['icss']:.1f}** |\n"
+    tabela_md += f"| **{nome}** | {dados['idh']:.1f}/100 | {dados['liberdade']:.1f}/100 | {dados['democracia']:.1f}/100 | {dados['gini_bruto']:.1f}/100 | **{dados['icss']:.2f}** |\n"
 
 st.markdown(tabela_md)
