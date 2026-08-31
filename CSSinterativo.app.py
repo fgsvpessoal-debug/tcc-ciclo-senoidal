@@ -8,14 +8,17 @@ st.set_page_config(page_title="Ciclo Senoidal Social", layout="wide")
 st.title("Dashboard Analítico: Ciclo Senoidal Social (CSS)")
 st.markdown("Ferramenta metodológica para análise empírica de regimes históricos e contemporâneos, mapeando a oscilação entre Utopia e Distopia. (dados referente a 2020-2024)")
 
-# Função da nova fórmula do ICSS
+# Função da NOVA fórmula do ICSS (Corrigida conforme o texto)
 def calcular_icss(idh, liberdade, democracia, gini_bruto):
-    return ((idh + liberdade + democracia) / 3) - (gini_bruto / 200)
+    # O Gini é invertido para representar o "termo de igualdade distributiva"
+    termo_igualdade = 100 - gini_bruto
+    # Média aritmética dos 4 componentes
+    return (idh + liberdade + democracia + termo_igualdade) / 4
 
 # 2. Base de Dados Históricos (Atualizada conforme a planilha)
 paises = {
-    "Suíça (2020-2024)": {"cor": "green", "x_pos": 0.8, "idh": 96, "liberdade": 91, "democracia": 85, "gini_bruto": 66},
-    "Nova Zelândia (2020-2024)": {"cor": "green", "x_pos": 1.2, "idh": 94, "liberdade": 91, "democracia": 80, "gini_bruto": 67},
+    "Suíça (2020-2024)": {"cor": "green", "x_pos": 0.8, "idh": 96, "liberdade": 91, "democracia": 85, "gini_bruto": 33}, # Ajustado Gini para o real (~33)
+    "Nova Zelândia (2020-2024)": {"cor": "green", "x_pos": 1.2, "idh": 94, "liberdade": 91, "democracia": 80, "gini_bruto": 34}, # Ajustado Gini para o real (~34)
     "Brasil (2020-2024)": {"cor": "#D4AC0D", "x_pos": 0.4, "idh": 76, "liberdade": 72, "democracia": 71, "gini_bruto": 48},
     "Venezuela (2020-2024)": {"cor": "red", "x_pos": 2.4, "idh": 76, "liberdade": 41, "democracia": 5, "gini_bruto": 49},
     "Coreia do Norte (2020-2024 Estimativa)": {"cor": "black", "x_pos": 2.7, "idh": 62, "liberdade": 3, "democracia": 10, "gini_bruto": 50},
@@ -72,15 +75,11 @@ def obter_categoria(cor):
     else: return "Distopia"
 
 # ============================================================================
-# NOVO: agrupamento de pontos próximos para exibir múltiplas caixas de hover
+# Agrupamento de pontos próximos para exibir múltiplas caixas de hover
 # ============================================================================
-# RAIO_PROXIMIDADE define o tamanho da "hitbox" invisível ao redor de cada
-# ponto (em espaço normalizado, considerando a escala real dos dois eixos).
-# Aumente o valor para juntar pontos mais afastados; diminua para ser mais
-# restritivo (só juntar pontos quase sobrepostos).
 RAIO_PROXIMIDADE = 0.07
-X_RANGE = 4 * np.pi          # extensão total do eixo X
-Y_RANGE = 120                 # extensão total do eixo Y (-10 a 110)
+X_RANGE = 4 * np.pi
+Y_RANGE = 120
 
 def distancia_normalizada(p1, p2):
     dx = (p1["x"] - p2["x"]) / X_RANGE
@@ -88,8 +87,6 @@ def distancia_normalizada(p1, p2):
     return np.sqrt(dx ** 2 + dy ** 2)
 
 def agrupar_pontos_proximos(pontos, raio):
-    """Agrupa (transitivamente, via union-find) pontos cuja distância
-    normalizada é menor ou igual a 'raio'."""
     n = len(pontos)
     pai = list(range(n))
 
@@ -133,7 +130,8 @@ for nome, dados in paises.items():
             f"IDH Estimado (Sen): <b>{dados['idh']}</b><br>"
             f"Liberdade (Orwell): <b>{dados['liberdade']}</b><br>"
             f"Democracia (Acton): <b>{dados['democracia']}</b><br>"
-            f"Gini Bruto (Marx): <b>{dados['gini_bruto']}</b><br><br>"
+            f"Gini Bruto (Marx): <b>{dados['gini_bruto']}</b><br>"
+            f"Igualdade Distributiva: <b>{(100 - dados['gini_bruto'])}</b><br><br>"
             f"</span>"
             f"<span style='color:{dados['cor']}; font-size:15px;'>"
             f"<b>ICSS Final: {icss:.2f}</b><br>"
@@ -166,7 +164,8 @@ if len(x_sim_cand) > 0:
         f"IDH Estimado (Sen): <b>{idh}</b><br>"
         f"Liberdade (Orwell): <b>{liberdade}</b><br>"
         f"Democracia (Acton): <b>{democracia}</b><br>"
-        f"Gini Bruto (Marx): <b>{gini:.1f}</b><br><br>"
+        f"Gini Bruto (Marx): <b>{gini:.1f}</b><br>"
+        f"Igualdade Distributiva: <b>{100 - gini:.1f}</b><br><br>"
         f"</span>"
         f"<span style='color:purple; font-size:15px;'>"
         f"<b>ICSS Final: {icss_simulado:.2f}</b><br>"
@@ -186,7 +185,6 @@ if len(x_sim_cand) > 0:
 todos_pontos = pontos_historicos + ([ponto_simulacao] if ponto_simulacao else [])
 grupos = agrupar_pontos_proximos(todos_pontos, RAIO_PROXIMIDADE)
 
-# Monta, para cada índice, o hover combinado com todos os pontos do seu grupo
 hover_combinado = {}
 for indices in grupos.values():
     if len(indices) > 1:
@@ -197,7 +195,7 @@ for indices in grupos.values():
     for i in indices:
         hover_combinado[i] = combinado
 
-# --- 4.4 Plota os pontos históricos usando o hover (individual ou combinado) ---
+# --- 4.4 Plota os pontos históricos ---
 for i, ponto in enumerate(pontos_historicos):
     fig.add_trace(go.Scatter(
         x=[ponto["x"]], y=[ponto["y"]],
@@ -207,16 +205,12 @@ for i, ponto in enumerate(pontos_historicos):
         textposition="top center",
         textfont=dict(color=ponto["cor"], size=13, family="Arial Black"),
         hovertemplate=hover_combinado[i] + "<extra></extra>",
-        hoverlabel=dict(
-            bgcolor="white",
-            bordercolor=ponto["cor"],
-            font=dict(color="black")
-        )
+        hoverlabel=dict(bgcolor="white", bordercolor=ponto["cor"], font=dict(color="black"))
     ))
 
-# --- 4.5 Plota o ponto da simulação usando o hover (individual ou combinado) ---
+# --- 4.5 Plota o ponto da simulação ---
 if ponto_simulacao:
-    idx_sim = len(pontos_historicos)  # posição do ponto de simulação em todos_pontos
+    idx_sim = len(pontos_historicos)
     fig.add_trace(go.Scatter(
         x=[ponto_simulacao["x"]], y=[ponto_simulacao["y"]],
         mode='markers+text',
@@ -225,11 +219,7 @@ if ponto_simulacao:
         textposition="bottom center",
         textfont=dict(color='purple', size=14, family="Arial Black"),
         hovertemplate=hover_combinado[idx_sim] + "<extra></extra>",
-        hoverlabel=dict(
-            bgcolor="white",
-            bordercolor="purple",
-            font=dict(color="black")
-        )
+        hoverlabel=dict(bgcolor="white", bordercolor="purple", font=dict(color="black"))
     ))
 
 # Formatação visual do Layout do Gráfico
@@ -243,12 +233,11 @@ fig.update_layout(
     showlegend=False,
     margin=dict(l=20, r=20, t=50, b=20),
     hovermode='closest',
-    hoverdistance=20,  # em pixels: raio de captura do cursor sobre um marcador
+    hoverdistance=20,
 )
 
 fig.add_hline(y=100, line_dash="dash", line_color="green", opacity=0.4, annotation_text="Eixo Utópico (More)")
 fig.add_hline(y=0, line_dash="dash", line_color="red", opacity=0.4, annotation_text="Eixo Distópico (Hayek/Marx)")
-
 fig.update_xaxes(showgrid=True, gridwidth=1, gridcolor='lightgray', griddash='dot')
 fig.update_yaxes(showgrid=True, gridwidth=1, gridcolor='lightgray', griddash='dot')
 
@@ -270,17 +259,15 @@ with col_legenda:
     </div>
     """, unsafe_allow_html=True)
 
-# 6. Legenda de Dados Fixa (Abaixo do Gráfico)
+# 6. Legenda de Dados Fixa (Gerada Dinamicamente)
 st.markdown("---")
 st.markdown("### Legenda Metodológica dos Países/Regimes (dados referente a 2020-2024)")
-st.markdown("""
-| Regime / País | IDH Estimado (Sen) | Liberdade (Orwell) | Democracia (Acton) | Gini (Marx) | **ICSS Final** |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Suíça** (2020-2024)| 96/100 | 91/100 | 85/100 | 66/100 | **90.5** |
-| **Nova Zelândia (2020-2024)** | 94/100 | 91/100 | 80/100 | 67/100 | **88.1** |
-| **Brasil (2020-2024)** | 76/100 | 72/100 | 71/100 | 48/100 | **72.7** |
-| **Venezuela (2020-2024)** | 76/100 | 41/100 | 5/100 | 49/100 | **40.4** |
-| **Coreia do Norte (2020-2024 Estimativa)** | 62/100 | 3/100 | 10/100 | 50/100 | **24.7** |
-| **Alemanha Nazista (1933-45 Estimativa)** | 45/100 | 0/100 | 0/100 | 45/100 | **14.7** |
-| **Itália Fascista (1922-43 Estimativa)** | 50/100 | 5/100 | 0/100 | 45/100 | **14.7** |
-""")
+
+# Gerando a tabela em markdown de forma automatizada para que o ICSS esteja sempre exato
+tabela_md = "| Regime / País | IDH Estimado (Sen) | Liberdade (Orwell) | Democracia (Acton) | Gini (Marx) | **ICSS Final** |\n"
+tabela_md += "| :--- | :---: | :---: | :---: | :---: | :---: |\n"
+
+for nome, dados in paises.items():
+    tabela_md += f"| **{nome}** | {dados['idh']}/100 | {dados['liberdade']}/100 | {dados['democracia']}/100 | {dados['gini_bruto']}/100 | **{dados['icss']:.1f}** |\n"
+
+st.markdown(tabela_md)
